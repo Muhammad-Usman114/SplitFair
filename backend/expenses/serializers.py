@@ -73,6 +73,14 @@ class SettlementSerializer(serializers.ModelSerializer):
 
 class GroupSerializer(serializers.ModelSerializer):
     members = GroupMemberSerializer(many=True, read_only=True)
+    # Write-only convenience for the create-group form: send
+    # {"name": ..., "base_currency": "PKR", "member_names": ["Usman", "Ahmed"]}
+    # and the members are created with the group in one request.
+    member_names = serializers.ListField(
+        child=serializers.CharField(max_length=80),
+        write_only=True,
+        required=False,
+    )
     member_count = serializers.SerializerMethodField()
     total_spent = serializers.SerializerMethodField()
     balances = serializers.SerializerMethodField()
@@ -85,6 +93,7 @@ class GroupSerializer(serializers.ModelSerializer):
             "description",
             "base_currency",
             "members",
+            "member_names",
             "member_count",
             "total_spent",
             "balances",
@@ -108,3 +117,24 @@ class GroupSerializer(serializers.ModelSerializer):
             }
             for member in group.members.all()
         ]
+
+
+    def validate_member_names(self, names):
+        cleaned = []
+        seen = set()
+        for name in names:
+            name = name.strip()
+            if name and name.lower() not in seen:
+                seen.add(name.lower())
+                cleaned.append(name)
+        if names and not cleaned:
+            raise serializers.ValidationError("Add at least one member name.")
+        return cleaned
+
+    def create(self, validated_data):
+        member_names = validated_data.pop("member_names", [])
+        group = Group.objects.create(**validated_data)
+        GroupMember.objects.bulk_create(
+            GroupMember(group=group, display_name=name) for name in member_names
+        )
+        return group

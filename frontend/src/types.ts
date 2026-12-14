@@ -34,3 +34,15 @@ export interface Expense {
   base_currency: string;
   date: string;
 }
+
+export interface Settlement {
+  id: number;
+  group: number;
+  from_member_name: string;
+  to_member_name: string;
+  amount: string;
+  currency: string;
+  converted_amount: string;
+  note: string;
+  created_at: string;
+}

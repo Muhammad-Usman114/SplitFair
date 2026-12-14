@@ -21,8 +21,13 @@ Built day by day as a portfolio project.
 
 - Day 1: project setup, Django models (groups, members, expenses with currency
   conversion, splits, settlements), demo seed data, Home and Dashboard pages.
-- Coming next: groups and group detail from the API, add expense, balances and
-  settle up, activity, friends, login and register.
+- Day 2: Groups page with a create-group form (name, description, base
+  currency dropdown, member names) posting to the API, and a Group Detail page
+  at `/groups/:id` showing members, per-member balances, expenses (original
+  currency noted when it differs from the base currency) and settlements.
+  Group cards link to their detail page.
+- Coming next: add expense with currency dropdown and split selection,
+  balances and settle up, activity, friends, login and register.
 
 ## Run it locally
 

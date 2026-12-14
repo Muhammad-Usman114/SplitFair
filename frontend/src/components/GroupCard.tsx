@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import { formatMoney } from "../api";
 import type { Group } from "../types";
 
@@ -53,6 +55,12 @@ export default function GroupCard({ group }: { group: Group }) {
           </dd>
         </div>
       </dl>
+
+      <p className="group-card-link">
+        <Link to={`/groups/${group.id}`} className="text-link">
+          View group →
+        </Link>
+      </p>
     </article>
   );
 }

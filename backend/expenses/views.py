@@ -45,6 +45,10 @@ def register(request):
 class GroupViewSet(viewsets.ModelViewSet):
     queryset = Group.objects.prefetch_related("members", "expenses", "settlements")
     serializer_class = GroupSerializer
+    # Demo stage: members are display names, not user accounts yet, so the
+    # create-group form works without login. Tighten this when the
+    # Login/Register pages land and groups belong to a signed-in user.
+    permission_classes = [AllowAny]
 
 
 class GroupMemberViewSet(viewsets.ModelViewSet):
@@ -78,3 +82,10 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 class SettlementViewSet(viewsets.ModelViewSet):
     queryset = Settlement.objects.select_related("group", "from_member", "to_member")
     serializer_class = SettlementSerializer
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        group_id = self.request.query_params.get("group")
+        if group_id:
+            queryset = queryset.filter(group_id=group_id)
+        return queryset
