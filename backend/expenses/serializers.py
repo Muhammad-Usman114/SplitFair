@@ -23,6 +23,13 @@ class ExpenseSerializer(serializers.ModelSerializer):
     group_name = serializers.CharField(source="group.name", read_only=True)
     base_currency = serializers.CharField(source="group.base_currency", read_only=True)
     splits = ExpenseSplitSerializer(many=True, read_only=True)
+    # Write-only: ids of the members who share this expense, from the
+    # add-expense form checkboxes. Omit it to split between everyone.
+    split_member_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        write_only=True,
+        required=False,
+    )
 
     class Meta:
         model = Expense
@@ -41,10 +48,50 @@ class ExpenseSerializer(serializers.ModelSerializer):
             "base_currency",
             "date",
             "note",
+            "split_member_ids",
             "splits",
             "created_at",
         ]
         read_only_fields = ["id", "converted_amount", "exchange_rate", "created_at"]
+
+    def validate(self, attrs):
+        group = attrs.get("group", getattr(self.instance, "group", None))
+        paid_by = attrs.get("paid_by", getattr(self.instance, "paid_by", None))
+        if group is not None and paid_by is not None and paid_by.group_id != group.id:
+            raise serializers.ValidationError(
+                {"paid_by": "The member who paid must belong to this group."}
+            )
+        split_ids = attrs.get("split_member_ids")
+        if group is not None and split_ids:
+            valid_ids = set(group.members.values_list("id", flat=True))
+            if not set(split_ids).issubset(valid_ids):
+                raise serializers.ValidationError(
+                    {
+                        "split_member_ids": (
+                            "Everyone sharing the expense must be a member "
+                            "of this group."
+                        )
+                    }
+                )
+        return attrs
+
+    def create(self, validated_data):
+        split_ids = validated_data.pop("split_member_ids", None) or []
+        expense = Expense.objects.create(**validated_data)
+        if split_ids:
+            # Keep the form's order, drop any duplicate ids.
+            members_by_id = {
+                member.id: member for member in expense.group.members.all()
+            }
+            members = [
+                members_by_id[member_id]
+                for member_id in dict.fromkeys(split_ids)
+                if member_id in members_by_id
+            ]
+        else:
+            members = list(expense.group.members.all())
+        expense.split_equally(members)
+        return expense
 
 
 class SettlementSerializer(serializers.ModelSerializer):

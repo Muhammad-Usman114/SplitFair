@@ -26,8 +26,17 @@ Built day by day as a portfolio project.
   at `/groups/:id` showing members, per-member balances, expenses (original
   currency noted when it differs from the base currency) and settlements.
   Group cards link to their detail page.
-- Coming next: add expense with currency dropdown and split selection,
-  balances and settle up, activity, friends, login and register.
+- Day 3: Add Expense page at `/groups/:id/add-expense` (and `/add-expense`
+  with a group selector from the Dashboard): title, amount, currency
+  dropdown defaulting to the group base currency, paid-by member,
+  category, date, optional note, and split checkboxes (all members by
+  default, at least one required) with a live equal-share preview in the
+  base currency, including the converted total when the expense currency
+  differs. Saving posts to `/api/expenses/` with `split_member_ids` and
+  returns to the group page; if the backend is down the form says the
+  expense was not saved instead of pretending.
+- Coming next: balances and settle up, activity, friends, login and
+  register.
 
 ## Run it locally
 

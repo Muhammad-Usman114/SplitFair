@@ -554,3 +554,83 @@ h2 {
   align-items: center;
   gap: 0.7rem;
 }
+
+/* Add expense page (Day 3) */
+
+.detail-notice {
+  margin: 1rem 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.split-box {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.split-box legend {
+  font-weight: 700;
+  color: var(--deep-green);
+  padding: 0 0.4rem;
+}
+
+.split-box .field-hint {
+  margin: 0;
+}
+
+.split-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.split-actions .button {
+  cursor: pointer;
+  font: inherit;
+}
+
+.split-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.split-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--bg);
+}
+
+.form-card .split-member {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.form-card .split-member input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--emerald);
+  cursor: pointer;
+}

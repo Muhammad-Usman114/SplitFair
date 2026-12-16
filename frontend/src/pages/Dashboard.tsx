@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { formatMoney, loadDashboard, type DashboardData } from "../api";
 import GroupCard from "../components/GroupCard";
@@ -54,9 +55,9 @@ export default function Dashboard() {
               : "Showing demo data. Start the backend and run seed_demo for live data."}
           </p>
         </div>
-        <span className="button button-disabled" title="Add expense comes next in the build">
+        <Link to="/add-expense" className="button">
           Add expense
-        </span>
+        </Link>
       </div>
 
       <div className="summary-grid">

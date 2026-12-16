@@ -59,6 +59,10 @@ class GroupMemberViewSet(viewsets.ModelViewSet):
 class ExpenseViewSet(viewsets.ModelViewSet):
     queryset = Expense.objects.select_related("group", "paid_by").prefetch_related("splits")
     serializer_class = ExpenseSerializer
+    # Demo stage: members are display names, not user accounts yet, so the
+    # add-expense form works without login. Tighten this when the
+    # Login/Register pages land and expenses belong to a signed-in user.
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -66,17 +70,6 @@ class ExpenseViewSet(viewsets.ModelViewSet):
         if group_id:
             queryset = queryset.filter(group_id=group_id)
         return queryset
-
-    def perform_create(self, serializer):
-        expense = serializer.save()
-        member_ids = self.request.data.get("split_member_ids") or []
-        if member_ids:
-            members = GroupMember.objects.filter(
-                group=expense.group, id__in=member_ids
-            )
-        else:
-            members = expense.group.members.all()
-        expense.split_equally(members)
 
 
 class SettlementViewSet(viewsets.ModelViewSet):

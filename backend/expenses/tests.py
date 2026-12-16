@@ -171,3 +171,107 @@ class GroupCreateAndDetailApiTests(TestCase):
         office_settlements = client.get(f"/api/settlements/?group={office.id}")
         self.assertEqual(len(office_settlements.data), 1)
         self.assertEqual(office_settlements.data[0]["from_member_name"], "Bilal")
+
+
+class ExpenseCreateApiTests(TestCase):
+    """Day 3: add-expense form payload, split subset and currency."""
+
+    def setUp(self):
+        self.group = Group.objects.create(name="Murree Trip", base_currency="PKR")
+        self.usman = GroupMember.objects.create(group=self.group, display_name="Usman")
+        self.ahmed = GroupMember.objects.create(group=self.group, display_name="Ahmed")
+        self.sara = GroupMember.objects.create(group=self.group, display_name="Sara")
+        self.client = APIClient()
+
+    def test_create_expense_split_between_subset_only(self):
+        # No login: demo stage members are display names, not accounts.
+        response = self.client.post(
+            "/api/expenses/",
+            {
+                "group": self.group.id,
+                "paid_by": self.usman.id,
+                "title": "Dinner at Mall Road",
+                "category": "food",
+                "amount": "3000.00",
+                "currency": "PKR",
+                "date": "2026-12-16",
+                "note": "Sara was not there",
+                "split_member_ids": [self.usman.id, self.ahmed.id],
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["converted_amount"], "3000.00")
+        self.assertEqual(response.data["base_currency"], "PKR")
+        splits = {s["member_name"]: s["share_amount"] for s in response.data["splits"]}
+        self.assertEqual(splits, {"Usman": "1500.00", "Ahmed": "1500.00"})
+        balances = self.group.balances()
+        self.assertEqual(balances[self.usman.id], Decimal("1500.00"))
+        self.assertEqual(balances[self.ahmed.id], Decimal("-1500.00"))
+        self.assertEqual(balances[self.sara.id], Decimal("0.00"))
+
+    def test_create_foreign_currency_expense_converts_and_splits(self):
+        response = self.client.post(
+            "/api/expenses/",
+            {
+                "group": self.group.id,
+                "paid_by": self.ahmed.id,
+                "title": "Chairlift tickets",
+                "category": "travel",
+                "amount": "10.00",
+                "currency": "USD",
+                "date": "2026-12-16",
+                "note": "",
+                "split_member_ids": [self.usman.id, self.ahmed.id, self.sara.id],
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        # 10 USD at the fixed demo rate of 278 PKR per USD.
+        self.assertEqual(response.data["converted_amount"], "2780.00")
+        self.assertEqual(response.data["currency"], "USD")
+        total = sum(Decimal(s["share_amount"]) for s in response.data["splits"])
+        self.assertEqual(total, Decimal("2780.00"))
+        self.assertEqual(len(response.data["splits"]), 3)
+
+    def test_create_expense_without_split_ids_splits_between_everyone(self):
+        response = self.client.post(
+            "/api/expenses/",
+            {
+                "group": self.group.id,
+                "paid_by": self.sara.id,
+                "title": "Petrol",
+                "category": "travel",
+                "amount": "900.00",
+                "currency": "PKR",
+                "date": "2026-12-16",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.data["splits"]), 3)
+
+    def test_payer_and_split_members_must_belong_to_group(self):
+        other = Group.objects.create(name="Flat 5B", base_currency="PKR")
+        outsider = GroupMember.objects.create(group=other, display_name="Hina")
+        base = {
+            "group": self.group.id,
+            "title": "Groceries",
+            "category": "food",
+            "amount": "1000.00",
+            "currency": "PKR",
+            "date": "2026-12-16",
+        }
+        response = self.client.post(
+            "/api/expenses/",
+            {**base, "paid_by": outsider.id, "split_member_ids": [self.usman.id]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post(
+            "/api/expenses/",
+            {**base, "paid_by": self.usman.id, "split_member_ids": [outsider.id]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Expense.objects.count(), 0)

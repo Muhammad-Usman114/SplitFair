@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import { formatMoney, loadGroupDetail, type GroupDetailData } from "../api";
 
@@ -23,6 +23,8 @@ function balanceText(balance: number, currency: string): string {
 
 export default function GroupDetail() {
   const { id } = useParams();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
   const [data, setData] = useState<GroupDetailData | null | undefined>(
     undefined,
   );
@@ -82,6 +84,11 @@ export default function GroupDetail() {
           </p>
         </div>
         <div className="detail-head-stats">
+          <p>
+            <Link to={`/groups/${group.id}/add-expense`} className="button">
+              Add expense
+            </Link>
+          </p>
           <span className="currency-chip">
             Base currency {group.base_currency}
           </span>
@@ -91,6 +98,8 @@ export default function GroupDetail() {
           <p className="muted">Total spent by the group</p>
         </div>
       </div>
+
+      {notice && <p className="notice notice-success detail-notice">{notice}</p>}
 
       <div className="member-row" aria-label={`${group.member_count} members`}>
         {group.members.map((member) => (
@@ -130,7 +139,7 @@ export default function GroupDetail() {
       <h2 className="form-heading">Expenses</h2>
       {expenses.length === 0 ? (
         <p className="muted">
-          No expenses yet. The add expense page comes next in the build.
+          No expenses yet. Use the Add expense button above to add the first one.
         </p>
       ) : (
         <div className="activity-card">

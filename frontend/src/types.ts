@@ -21,10 +21,18 @@ export interface Group {
   balances: MemberBalance[];
 }
 
+export interface ExpenseSplit {
+  id: number;
+  member: number;
+  member_name: string;
+  share_amount: string;
+}
+
 export interface Expense {
   id: number;
   group: number;
   group_name: string;
+  paid_by?: number;
   paid_by_name: string;
   title: string;
   category: string;
@@ -33,6 +41,8 @@ export interface Expense {
   converted_amount: string;
   base_currency: string;
   date: string;
+  note?: string;
+  splits?: ExpenseSplit[];
 }
 
 export interface Settlement {

@@ -54,6 +54,83 @@ export const CURRENCIES = [
   { code: "SAR", label: "SAR - Saudi Riyal" },
 ];
 
+// Fixed demo rates, PKR per 1 unit. Same table as the backend
+// (expenses/currency.py) so the share preview matches what gets saved.
+export const PKR_RATES: Record<string, number> = {
+  PKR: 1,
+  USD: 278,
+  EUR: 300,
+  GBP: 352,
+  AED: 75.7,
+  SAR: 74.1,
+};
+
+export function convertAmount(
+  amount: number,
+  fromCurrency: string,
+  toCurrency: string,
+): number {
+  const from = PKR_RATES[fromCurrency] ?? 1;
+  const to = PKR_RATES[toCurrency] ?? 1;
+  return Math.round(((amount * from) / to) * 100) / 100;
+}
+
+export const CATEGORIES = [
+  { code: "food", label: "Food and drink" },
+  { code: "travel", label: "Travel" },
+  { code: "stay", label: "Stay" },
+  { code: "home", label: "Home and bills" },
+  { code: "shopping", label: "Shopping" },
+  { code: "other", label: "Other" },
+];
+
+export interface NewExpense {
+  group: number;
+  paid_by: number;
+  title: string;
+  category: string;
+  amount: string;
+  currency: string;
+  date: string;
+  note: string;
+  split_member_ids: number[];
+}
+
+/**
+ * Save an expense through the API. Throws with a plain message the form
+ * can show. There is no demo fallback here on purpose: if the backend is
+ * not running, the expense was NOT saved and the form must say so.
+ */
+export async function createExpense(payload: NewExpense): Promise<Expense> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/expenses/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(
+      "Backend is not running, so the expense was not saved. Start Django " +
+        "(python manage.py runserver in the backend folder), then try again.",
+    );
+  }
+  if (!response.ok) {
+    let detail = `The server could not save the expense (${response.status}).`;
+    try {
+      const data = (await response.json()) as Record<string, unknown>;
+      const first = Object.values(data).flat()[0];
+      if (typeof first === "string") {
+        detail = first;
+      }
+    } catch {
+      // Keep the plain message above.
+    }
+    throw new Error(detail);
+  }
+  return (await response.json()) as Expense;
+}
+
 export interface GroupsData {
   groups: Group[];
   fromApi: boolean;
