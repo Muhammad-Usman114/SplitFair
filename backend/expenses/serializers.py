@@ -99,12 +99,15 @@ class SettlementSerializer(serializers.ModelSerializer):
         source="from_member.display_name", read_only=True
     )
     to_member_name = serializers.CharField(source="to_member.display_name", read_only=True)
+    group_name = serializers.CharField(source="group.name", read_only=True)
+    base_currency = serializers.CharField(source="group.base_currency", read_only=True)
 
     class Meta:
         model = Settlement
         fields = [
             "id",
             "group",
+            "group_name",
             "from_member",
             "from_member_name",
             "to_member",
@@ -112,10 +115,38 @@ class SettlementSerializer(serializers.ModelSerializer):
             "amount",
             "currency",
             "converted_amount",
+            "base_currency",
             "note",
             "created_at",
         ]
         read_only_fields = ["id", "converted_amount", "created_at"]
+
+    def validate_amount(self, amount):
+        if amount <= 0:
+            raise serializers.ValidationError("Enter an amount bigger than zero.")
+        return amount
+
+    def validate(self, attrs):
+        group = attrs.get("group", getattr(self.instance, "group", None))
+        from_member = attrs.get(
+            "from_member", getattr(self.instance, "from_member", None)
+        )
+        to_member = attrs.get("to_member", getattr(self.instance, "to_member", None))
+        if from_member is not None and to_member is not None:
+            if from_member.id == to_member.id:
+                raise serializers.ValidationError(
+                    {"to_member": "The two members must be different people."}
+                )
+        if group is not None:
+            if from_member is not None and from_member.group_id != group.id:
+                raise serializers.ValidationError(
+                    {"from_member": "Both members must belong to this group."}
+                )
+            if to_member is not None and to_member.group_id != group.id:
+                raise serializers.ValidationError(
+                    {"to_member": "Both members must belong to this group."}
+                )
+        return attrs
 
 
 class GroupSerializer(serializers.ModelSerializer):

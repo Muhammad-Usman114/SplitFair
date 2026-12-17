@@ -35,8 +35,18 @@ Built day by day as a portfolio project.
   differs. Saving posts to `/api/expenses/` with `split_member_ids` and
   returns to the group page; if the backend is down the form says the
   expense was not saved instead of pretending.
-- Coming next: balances and settle up, activity, friends, login and
-  register.
+- Day 4: Balances & Settle Up page at `/balances`: per group, every
+  member's net balance (amber for "you owe", green for "you are owed")
+  and a short who-pays-whom list made by matching the biggest debtor
+  with the biggest creditor, so few payments settle everyone. The
+  record-a-settlement form (group, from member, to member, amount,
+  currency dropdown defaulting to the group base currency with a
+  converted note at the fixed demo rate, optional note) posts to
+  `/api/settlements/`; the backend rejects same-member settlements and
+  members from another group, and the page refreshes the balances
+  after saving. If the backend is down the form says the settlement
+  was not saved instead of pretending.
+- Coming next: activity, friends, login and register.
 
 ## Run it locally
 

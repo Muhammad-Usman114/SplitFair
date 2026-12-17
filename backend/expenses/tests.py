@@ -275,3 +275,75 @@ class ExpenseCreateApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Expense.objects.count(), 0)
+
+
+class SettlementCreateApiTests(TestCase):
+    """Day 4: settle-up form payload, currency and member validation."""
+
+    def setUp(self):
+        self.group = Group.objects.create(name="Murree Trip", base_currency="PKR")
+        self.usman = GroupMember.objects.create(group=self.group, display_name="Usman")
+        self.ahmed = GroupMember.objects.create(group=self.group, display_name="Ahmed")
+        self.sara = GroupMember.objects.create(group=self.group, display_name="Sara")
+        self.client = APIClient()
+        expense = Expense.objects.create(
+            group=self.group, paid_by=self.usman, title="Hotel booking",
+            amount=Decimal("3000"), currency="PKR", date=date.today(),
+        )
+        expense.split_equally([self.usman, self.ahmed, self.sara])
+
+    def test_create_settlement_updates_balances(self):
+        # No login: demo stage members are display names, not accounts.
+        response = self.client.post(
+            "/api/settlements/",
+            {"group": self.group.id, "from_member": self.ahmed.id,
+             "to_member": self.usman.id, "amount": "1000.00",
+             "currency": "PKR", "note": "Hotel share"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["converted_amount"], "1000.00")
+        self.assertEqual(response.data["base_currency"], "PKR")
+        self.assertEqual(response.data["from_member_name"], "Ahmed")
+        balances = self.group.balances()
+        self.assertEqual(balances[self.ahmed.id], Decimal("0.00"))
+        self.assertEqual(balances[self.usman.id], Decimal("1000.00"))
+
+    def test_create_foreign_currency_settlement_converts(self):
+        response = self.client.post(
+            "/api/settlements/",
+            {"group": self.group.id, "from_member": self.sara.id,
+             "to_member": self.usman.id, "amount": "10.00",
+             "currency": "USD", "note": ""},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        # 10 USD at the fixed demo rate of 278 PKR per USD.
+        self.assertEqual(response.data["converted_amount"], "2780.00")
+        self.assertEqual(response.data["currency"], "USD")
+
+    def test_same_member_settlement_is_rejected(self):
+        response = self.client.post(
+            "/api/settlements/",
+            {"group": self.group.id, "from_member": self.usman.id,
+             "to_member": self.usman.id, "amount": "500.00", "currency": "PKR"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Settlement.objects.count(), 0)
+
+    def test_members_must_belong_to_group(self):
+        other = Group.objects.create(name="Flat 5B", base_currency="PKR")
+        outsider = GroupMember.objects.create(group=other, display_name="Hina")
+        for payload in (
+            {"from_member": outsider.id, "to_member": self.usman.id},
+            {"from_member": self.ahmed.id, "to_member": outsider.id},
+        ):
+            response = self.client.post(
+                "/api/settlements/",
+                {"group": self.group.id, "amount": "500.00",
+                 "currency": "PKR", **payload},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+        self.assertEqual(Settlement.objects.count(), 0)

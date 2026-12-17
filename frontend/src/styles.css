@@ -634,3 +634,28 @@ h2 {
   accent-color: var(--emerald);
   cursor: pointer;
 }
+
+/* Balances & settle up page (Day 4) */
+
+.head-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.settle-heading {
+  color: var(--deep-green);
+  margin: 1.25rem 0 0.75rem;
+}
+
+.settle-actions {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: end;
+}
+
+.settle-actions .button {
+  cursor: pointer;
+  font: inherit;
+}

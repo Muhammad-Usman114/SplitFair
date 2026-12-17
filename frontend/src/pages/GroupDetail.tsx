@@ -84,7 +84,10 @@ export default function GroupDetail() {
           </p>
         </div>
         <div className="detail-head-stats">
-          <p>
+          <p className="head-actions">
+            <Link to="/balances" className="button button-ghost">
+              Settle up
+            </Link>
             <Link to={`/groups/${group.id}/add-expense`} className="button">
               Add expense
             </Link>

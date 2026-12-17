@@ -75,6 +75,10 @@ class ExpenseViewSet(viewsets.ModelViewSet):
 class SettlementViewSet(viewsets.ModelViewSet):
     queryset = Settlement.objects.select_related("group", "from_member", "to_member")
     serializer_class = SettlementSerializer
+    # Demo stage: members are display names, not user accounts yet, so the
+    # settle-up form works without login. Tighten this when the
+    # Login/Register pages land and settlements belong to a signed-in user.
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         queryset = super().get_queryset()

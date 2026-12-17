@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import AddExpense from "./pages/AddExpense";
+import Balances from "./pages/Balances";
 import Dashboard from "./pages/Dashboard";
 import GroupDetail from "./pages/GroupDetail";
 import Groups from "./pages/Groups";
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/groups/:id" element={<GroupDetail />} />
           <Route path="/groups/:id/add-expense" element={<AddExpense />} />
           <Route path="/add-expense" element={<AddExpense />} />
+          <Route path="/balances" element={<Balances />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

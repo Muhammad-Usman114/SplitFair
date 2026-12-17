@@ -48,11 +48,15 @@ export interface Expense {
 export interface Settlement {
   id: number;
   group: number;
+  group_name?: string;
+  from_member?: number;
   from_member_name: string;
+  to_member?: number;
   to_member_name: string;
   amount: string;
   currency: string;
   converted_amount: string;
+  base_currency?: string;
   note: string;
   created_at: string;
 }

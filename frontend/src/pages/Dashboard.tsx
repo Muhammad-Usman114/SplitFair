@@ -55,9 +55,14 @@ export default function Dashboard() {
               : "Showing demo data. Start the backend and run seed_demo for live data."}
           </p>
         </div>
-        <Link to="/add-expense" className="button">
-          Add expense
-        </Link>
+        <div className="head-actions">
+          <Link to="/balances" className="button button-ghost">
+            Balances &amp; settle up
+          </Link>
+          <Link to="/add-expense" className="button">
+            Add expense
+          </Link>
+        </div>
       </div>
 
       <div className="summary-grid">

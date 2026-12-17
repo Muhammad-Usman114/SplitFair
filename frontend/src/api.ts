@@ -221,3 +221,93 @@ export async function loadGroupDetail(
     };
   }
 }
+
+export interface SettleUpSuggestion {
+  fromMember: number;
+  fromName: string;
+  toMember: number;
+  toName: string;
+  amount: number;
+}
+
+/**
+ * Greedy settle-up list from per-member net balances: match the biggest
+ * debtor with the biggest creditor until everyone is even, so the number
+ * of payments stays small. Amounts are in the group base currency.
+ */
+export function settleUpSuggestions(group: Group): SettleUpSuggestion[] {
+  const debtors = group.balances
+    .filter((b) => Number(b.balance) < -0.005)
+    .map((b) => ({ member: b.member, name: b.member_name, left: -Number(b.balance) }))
+    .sort((a, b) => b.left - a.left);
+  const creditors = group.balances
+    .filter((b) => Number(b.balance) > 0.005)
+    .map((b) => ({ member: b.member, name: b.member_name, left: Number(b.balance) }))
+    .sort((a, b) => b.left - a.left);
+  const suggestions: SettleUpSuggestion[] = [];
+  let d = 0;
+  let c = 0;
+  while (d < debtors.length && c < creditors.length) {
+    const amount = Math.round(Math.min(debtors[d].left, creditors[c].left) * 100) / 100;
+    if (amount > 0) {
+      suggestions.push({
+        fromMember: debtors[d].member,
+        fromName: debtors[d].name,
+        toMember: creditors[c].member,
+        toName: creditors[c].name,
+        amount,
+      });
+    }
+    debtors[d].left = Math.round((debtors[d].left - amount) * 100) / 100;
+    creditors[c].left = Math.round((creditors[c].left - amount) * 100) / 100;
+    if (debtors[d].left <= 0.005) d += 1;
+    if (creditors[c].left <= 0.005) c += 1;
+  }
+  return suggestions;
+}
+
+export interface NewSettlement {
+  group: number;
+  from_member: number;
+  to_member: number;
+  amount: string;
+  currency: string;
+  note: string;
+}
+
+/**
+ * Record a settlement through the API. No demo fallback on purpose: if the
+ * backend is not running, the settlement was NOT saved and the form must
+ * say so, same as createExpense.
+ */
+export async function createSettlement(
+  payload: NewSettlement,
+): Promise<Settlement> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/settlements/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(
+      "Backend is not running, so the settlement was not saved. Start Django " +
+        "(python manage.py runserver in the backend folder), then try again.",
+    );
+  }
+  if (!response.ok) {
+    let detail = `The server could not save the settlement (${response.status}).`;
+    try {
+      const data = (await response.json()) as Record<string, unknown>;
+      const first = Object.values(data).flat()[0];
+      if (typeof first === "string") {
+        detail = first;
+      }
+    } catch {
+      // Keep the plain message above.
+    }
+    throw new Error(detail);
+  }
+  return (await response.json()) as Settlement;
+}
