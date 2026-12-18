@@ -82,6 +82,8 @@ export const demoSettlements: Settlement[] = [
   {
     id: 1,
     group: 1,
+    group_name: "Murree Trip",
+    base_currency: "PKR",
     from_member_name: "Ahmed",
     to_member_name: "Usman",
     amount: "2000.00",
@@ -93,6 +95,8 @@ export const demoSettlements: Settlement[] = [
   {
     id: 2,
     group: 3,
+    group_name: "Office Lunch",
+    base_currency: "PKR",
     from_member_name: "Bilal",
     to_member_name: "Hina",
     amount: "900.00",

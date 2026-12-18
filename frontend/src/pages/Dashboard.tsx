@@ -92,7 +92,12 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <h2>Recent activity</h2>
+      <div className="section-head">
+        <h2>Recent activity</h2>
+        <Link to="/activity" className="text-link">
+          View all activity
+        </Link>
+      </div>
       <div className="activity-card">
         <ul className="activity-list">
           {data.expenses.map((expense) => (

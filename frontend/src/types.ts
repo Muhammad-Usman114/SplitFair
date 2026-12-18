@@ -42,6 +42,7 @@ export interface Expense {
   base_currency: string;
   date: string;
   note?: string;
+  created_at?: string;
   splits?: ExpenseSplit[];
 }
 

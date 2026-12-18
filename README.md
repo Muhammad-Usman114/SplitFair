@@ -46,7 +46,17 @@ Built day by day as a portfolio project.
   members from another group, and the page refreshes the balances
   after saving. If the backend is down the form says the settlement
   was not saved instead of pretending.
-- Coming next: activity, friends, login and register.
+- Day 5: Activity page at `/activity`: one feed of expenses and
+  settlements across all groups, newest first (expenses by expense date,
+  settlements by when they were recorded), each item showing its type,
+  group (linked to the group page), who paid or who paid whom, category
+  for expenses, date, and the amount in the group base currency with the
+  original currency noted when it differs. Filters for group, type
+  (all / expenses / settlements) and expense category, with an empty
+  state and a clear-filters button when nothing matches. It reads the
+  existing `/api/expenses/` and `/api/settlements/` endpoints, with the
+  usual clearly labelled demo fallback when the backend is down.
+- Coming next: friends, login and register.
 
 ## Run it locally
 

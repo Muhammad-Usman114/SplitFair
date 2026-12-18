@@ -311,3 +311,41 @@ export async function createSettlement(
   }
   return (await response.json()) as Settlement;
 }
+
+export interface ActivityData {
+  groups: Group[];
+  expenses: Expense[];
+  settlements: Settlement[];
+  fromApi: boolean;
+}
+
+/**
+ * Load every expense and settlement across all groups for the activity
+ * feed, plus the groups themselves for the filter. Read-only, so the demo
+ * fallback is fine here as long as the page labels it as demo data.
+ */
+export async function loadActivity(): Promise<ActivityData> {
+  try {
+    const [groups, expenses, settlements] = await Promise.all([
+      getJson<Group[]>("/groups/"),
+      getJson<Expense[]>("/expenses/"),
+      getJson<Settlement[]>("/settlements/"),
+    ]);
+    if (groups.length === 0) {
+      return {
+        groups: demoGroups,
+        expenses: demoExpenses,
+        settlements: demoSettlements,
+        fromApi: false,
+      };
+    }
+    return { groups, expenses, settlements, fromApi: true };
+  } catch {
+    return {
+      groups: demoGroups,
+      expenses: demoExpenses,
+      settlements: demoSettlements,
+      fromApi: false,
+    };
+  }
+}

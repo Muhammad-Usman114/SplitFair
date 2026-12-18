@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import Layout from "./components/Layout";
+import Activity from "./pages/Activity";
 import AddExpense from "./pages/AddExpense";
 import Balances from "./pages/Balances";
 import Dashboard from "./pages/Dashboard";
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/groups/:id/add-expense" element={<AddExpense />} />
           <Route path="/add-expense" element={<AddExpense />} />
           <Route path="/balances" element={<Balances />} />
+          <Route path="/activity" element={<Activity />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
