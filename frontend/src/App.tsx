@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Activity from "./pages/Activity";
 import AddExpense from "./pages/AddExpense";
+import Auth from "./pages/Auth";
 import Balances from "./pages/Balances";
 import Dashboard from "./pages/Dashboard";
 import Friends from "./pages/Friends";
@@ -24,6 +25,8 @@ export default function App() {
           <Route path="/balances" element={<Balances />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="/friends" element={<Friends />} />
+          <Route path="/login" element={<Auth mode="login" />} />
+          <Route path="/register" element={<Auth mode="register" />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

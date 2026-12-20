@@ -441,3 +441,115 @@ export async function loadFriends(): Promise<FriendsData> {
   const { groups, fromApi } = await loadGroups();
   return { friends: deriveFriends(groups), groupCount: groups.length, fromApi };
 }
+
+/* Auth (Day 7): register + JWT login.
+ *
+ * Tokens are kept in localStorage for this demo so the signed-in state
+ * survives a page refresh. That is simple, but any script on the page
+ * could read them, so a production app should prefer httpOnly cookies
+ * set by the backend instead. */
+
+const ACCESS_KEY = "splitfair.access";
+const REFRESH_KEY = "splitfair.refresh";
+const USERNAME_KEY = "splitfair.username";
+export const AUTH_CHANGED_EVENT = "splitfair-auth-changed";
+
+export interface RegisteredUser {
+  id: number;
+  username: string;
+  email: string;
+}
+
+function notifyAuthChanged() {
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+}
+
+export function getStoredUsername(): string | null {
+  return localStorage.getItem(USERNAME_KEY);
+}
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem(ACCESS_KEY);
+}
+
+export function logoutUser(): void {
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem(USERNAME_KEY);
+  notifyAuthChanged();
+}
+
+async function postAuth<T>(
+  path: string,
+  payload: Record<string, string>,
+  backendDownMessage: string,
+  fallbackMessage: string,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(backendDownMessage);
+  }
+  if (!response.ok) {
+    let detail = fallbackMessage;
+    try {
+      const data = (await response.json()) as Record<string, unknown>;
+      if (typeof data.detail === "string" && response.status !== 401) {
+        detail = data.detail;
+      } else {
+        const first = Object.values(data).flat()[0];
+        if (typeof first === "string" && response.status !== 401) {
+          detail = first;
+        }
+      }
+    } catch {
+      // Keep the plain fallback message above.
+    }
+    throw new Error(detail);
+  }
+  return (await response.json()) as T;
+}
+
+/**
+ * Create an account through POST /api/auth/register/. Throws a plain
+ * message for a taken username or a stopped backend; never fakes success.
+ */
+export async function registerUser(payload: {
+  username: string;
+  email: string;
+  password: string;
+}): Promise<RegisteredUser> {
+  return postAuth<RegisteredUser>(
+    "/auth/register/",
+    payload,
+    "Backend is not running, so the account was not created. Start Django " +
+      "(python manage.py runserver in the backend folder), then try again.",
+    "The server could not create the account. Please check your details and try again.",
+  );
+}
+
+/**
+ * Log in through POST /api/auth/token/ and store the JWT pair plus the
+ * username. Wrong credentials and a stopped backend both throw plainly.
+ */
+export async function loginUser(
+  username: string,
+  password: string,
+): Promise<void> {
+  const tokens = await postAuth<{ access: string; refresh: string }>(
+    "/auth/token/",
+    { username, password },
+    "Backend is not running, so you were not signed in. Start Django " +
+      "(python manage.py runserver in the backend folder), then try again.",
+    "Wrong username or password. Please check both and try again.",
+  );
+  localStorage.setItem(ACCESS_KEY, tokens.access);
+  localStorage.setItem(REFRESH_KEY, tokens.refresh);
+  localStorage.setItem(USERNAME_KEY, username);
+  notifyAuthChanged();
+}

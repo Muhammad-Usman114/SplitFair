@@ -347,3 +347,65 @@ class SettlementCreateApiTests(TestCase):
             )
             self.assertEqual(response.status_code, 400)
         self.assertEqual(Settlement.objects.count(), 0)
+
+
+class AuthApiTests(TestCase):
+    """Day 7: register endpoint and JWT token login."""
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_register_creates_user(self):
+        response = self.client.post(
+            "/api/auth/register/",
+            {"username": "usman", "email": "usman@example.com",
+             "password": "splitfair-test-pass"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["username"], "usman")
+        self.assertEqual(response.data["email"], "usman@example.com")
+        self.assertNotIn("password", response.data)
+
+    def test_register_duplicate_username_is_rejected(self):
+        payload = {"username": "usman", "password": "splitfair-test-pass"}
+        first = self.client.post("/api/auth/register/", payload, format="json")
+        self.assertEqual(first.status_code, 201)
+        second = self.client.post("/api/auth/register/", payload, format="json")
+        self.assertEqual(second.status_code, 400)
+        self.assertIn("already taken", second.data["detail"])
+
+    def test_register_requires_username_and_password(self):
+        response = self.client.post(
+            "/api/auth/register/", {"username": "usman"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_login_returns_jwt_pair(self):
+        self.client.post(
+            "/api/auth/register/",
+            {"username": "usman", "password": "splitfair-test-pass"},
+            format="json",
+        )
+        response = self.client.post(
+            "/api/auth/token/",
+            {"username": "usman", "password": "splitfair-test-pass"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["access"])
+        self.assertTrue(response.data["refresh"])
+
+    def test_login_wrong_password_is_rejected(self):
+        self.client.post(
+            "/api/auth/register/",
+            {"username": "usman", "password": "splitfair-test-pass"},
+            format="json",
+        )
+        response = self.client.post(
+            "/api/auth/token/",
+            {"username": "usman", "password": "wrong-password"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn("access", response.data)

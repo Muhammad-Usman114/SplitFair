@@ -8,6 +8,26 @@ Any currency can be used when adding an expense. Each group has a base currency
 (PKR by default) and every expense also shows its converted amount in the group
 currency, with the original currency noted.
 
+## Features
+
+- Groups with members, a base currency per group (PKR by default) and
+  per-member balances.
+- Add expenses in any supported currency (PKR, USD, EUR, GBP, AED, SAR)
+  with a fixed demo exchange-rate table; the converted amount in the group
+  base currency is stored and shown next to the original.
+- Equal splits between all members or a chosen subset, with a live
+  per-person share preview.
+- Balances and settle up: who owes whom, a short who-pays-whom list, and
+  recording settlements (also in any supported currency).
+- Activity feed across all groups with group, type and category filters.
+- Friends page: everyone across groups, their balance in each group and
+  their overall net position per base currency.
+- Register and login with JWT; the header shows the signed-in username
+  with a Logout button.
+- Clearly labelled demo fallback on read pages when the backend is not
+  running; write forms (expense, group, settlement, auth) never pretend
+  something saved when it did not.
+
 ## Stack
 
 - Frontend: React (Vite) + TypeScript
@@ -66,7 +86,16 @@ Built day by day as a portfolio project.
   by biggest absolute net position. It derives everything from the
   existing `/api/groups/` response, which already carries per-member
   balances, with the usual clearly labelled demo fallback.
-- Coming next: login and register.
+- Day 7: Login and Register pages at `/login` and `/register`, wired to
+  the existing `POST /api/auth/register/` and `POST /api/auth/token/`
+  (JWT) endpoints. Registering signs you in straight away; the access
+  and refresh tokens plus the username are kept in `localStorage` for
+  this demo (a production app should prefer httpOnly cookies), the
+  header shows the signed-in username with a Logout button that clears
+  the tokens, and errors are plain: wrong password, username already
+  taken, or backend not running never pretend success. That completes
+  the 7-day build: Home, Dashboard, Groups, Group Detail, Add Expense,
+  Balances & Settle Up, Activity, Friends and Login/Register.
 
 ## Run it locally
 
@@ -95,6 +124,10 @@ npm run dev
 
 The app runs at http://localhost:5173. If the backend is not running, the
 frontend shows the same demo data locally so the pages still work.
+
+Create an account from the Login / Register link in the header once both
+servers are running; registering signs you in and the header shows your
+username with a Logout button.
 
 Demo groups after seeding: Murree Trip, Flat 5B and Office Lunch, with amounts
 in Rs and one expense paid in USD to show the currency feature.
