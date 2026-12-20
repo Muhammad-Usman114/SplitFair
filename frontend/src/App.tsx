@@ -5,6 +5,7 @@ import Activity from "./pages/Activity";
 import AddExpense from "./pages/AddExpense";
 import Balances from "./pages/Balances";
 import Dashboard from "./pages/Dashboard";
+import Friends from "./pages/Friends";
 import GroupDetail from "./pages/GroupDetail";
 import Groups from "./pages/Groups";
 import Home from "./pages/Home";
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/add-expense" element={<AddExpense />} />
           <Route path="/balances" element={<Balances />} />
           <Route path="/activity" element={<Activity />} />
+          <Route path="/friends" element={<Friends />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

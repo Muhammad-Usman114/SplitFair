@@ -16,9 +16,7 @@ export default function Layout() {
 <NavLink to="/groups">Groups</NavLink>
           <NavLink to="/balances">Balances</NavLink>
           <NavLink to="/activity">Activity</NavLink>
-          <span className="nav-soon" title="Coming in the next days of the build">
-            Friends
-          </span>
+<NavLink to="/friends">Friends</NavLink>
         </nav>
         <NavLink to="/dashboard" className="button button-small">
           Open dashboard

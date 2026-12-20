@@ -56,6 +56,9 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="head-actions">
+          <Link to="/friends" className="button button-ghost">
+            Friends
+          </Link>
           <Link to="/balances" className="button button-ghost">
             Balances &amp; settle up
           </Link>

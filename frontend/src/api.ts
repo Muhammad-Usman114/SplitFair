@@ -349,3 +349,95 @@ export async function loadActivity(): Promise<ActivityData> {
     };
   }
 }
+
+export interface FriendGroupBalance {
+  groupId: number;
+  groupName: string;
+  baseCurrency: string;
+  balance: number;
+}
+
+export interface Friend {
+  name: string;
+  groups: FriendGroupBalance[];
+  // Net position summed only within the same base currency, so a PKR
+  // balance is never added to a USD one.
+  totalsByCurrency: { currency: string; amount: number }[];
+}
+
+export interface FriendsData {
+  friends: Friend[];
+  groupCount: number;
+  fromApi: boolean;
+}
+
+/**
+ * Collect people across all groups. Members are per-group display names,
+ * so the same name in several groups is the same friend for this demo.
+ * Sorted with Usman first, then by biggest absolute net position (totals
+ * converted to PKR at the fixed demo rates for sorting only), then name.
+ */
+export function deriveFriends(groups: Group[]): Friend[] {
+  const byName = new Map<string, Friend>();
+  for (const group of groups) {
+    const balanceByName = new Map(
+      group.balances.map((balance) => [
+        balance.member_name.trim().toLowerCase(),
+        Number(balance.balance),
+      ]),
+    );
+    const names = new Set<string>();
+    for (const member of group.members) names.add(member.display_name.trim());
+    for (const balance of group.balances) names.add(balance.member_name.trim());
+    for (const name of names) {
+      if (!name) continue;
+      const key = name.toLowerCase();
+      let friend = byName.get(key);
+      if (!friend) {
+        friend = { name, groups: [], totalsByCurrency: [] };
+        byName.set(key, friend);
+      }
+      friend.groups.push({
+        groupId: group.id,
+        groupName: group.name,
+        baseCurrency: group.base_currency,
+        balance: balanceByName.get(key) ?? 0,
+      });
+    }
+  }
+  const friends = [...byName.values()];
+  for (const friend of friends) {
+    const totals = new Map<string, number>();
+    for (const entry of friend.groups) {
+      totals.set(
+        entry.baseCurrency,
+        Math.round(((totals.get(entry.baseCurrency) ?? 0) + entry.balance) * 100) /
+          100,
+      );
+    }
+    friend.totalsByCurrency = [...totals.entries()]
+      .map(([currency, amount]) => ({ currency, amount }))
+      .sort((a, b) => a.currency.localeCompare(b.currency));
+  }
+  const weight = (friend: Friend) =>
+    friend.totalsByCurrency.reduce(
+      (sum, total) => sum + Math.abs(total.amount) * (PKR_RATES[total.currency] ?? 1),
+      0,
+    );
+  friends.sort((a, b) => {
+    if (a.name === "Usman") return -1;
+    if (b.name === "Usman") return 1;
+    if (weight(b) !== weight(a)) return weight(b) - weight(a);
+    return a.name.localeCompare(b.name);
+  });
+  return friends;
+}
+
+/**
+ * Friends are derived from the groups list, which already carries each
+ * member's balance. Read-only, so the labelled demo fallback is fine.
+ */
+export async function loadFriends(): Promise<FriendsData> {
+  const { groups, fromApi } = await loadGroups();
+  return { friends: deriveFriends(groups), groupCount: groups.length, fromApi };
+}

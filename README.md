@@ -56,7 +56,17 @@ Built day by day as a portfolio project.
   state and a clear-filters button when nothing matches. It reads the
   existing `/api/expenses/` and `/api/settlements/` endpoints, with the
   usual clearly labelled demo fallback when the backend is down.
-- Coming next: friends, login and register.
+- Day 6: Friends page at `/friends`: everyone across all groups in one
+  place (the same display name in several groups counts as the same
+  friend), each card showing which groups they are in (linked), their
+  balance in each group (amber for owes, green for is owed, settled
+  otherwise) and an overall net position summed only within the same
+  base currency, with a separate total per currency when a friend is in
+  groups with different base currencies. Sorted with Usman first, then
+  by biggest absolute net position. It derives everything from the
+  existing `/api/groups/` response, which already carries per-member
+  balances, with the usual clearly labelled demo fallback.
+- Coming next: login and register.
 
 ## Run it locally
 

@@ -729,3 +729,70 @@ h2 {
   font: inherit;
   margin-top: 0.5rem;
 }
+
+/* Friends page (Day 6) */
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.friend-card h3 {
+  margin: 0;
+}
+
+.friend-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.friend-head p {
+  margin: 0.15rem 0 0;
+}
+
+.friend-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #fff;
+  font-weight: 800;
+  flex: none;
+}
+
+.friend-you {
+  margin-left: 0.5rem;
+}
+
+.friend-totals {
+  margin: 1rem 0 0.25rem;
+}
+
+.friend-totals p {
+  margin: 0.2rem 0;
+  font-weight: 700;
+}
+
+.friend-groups {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.friend-groups li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.friend-groups span {
+  text-align: right;
+  font-weight: 600;
+}
